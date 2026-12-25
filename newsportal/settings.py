@@ -160,3 +160,11 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "loggers": {"headlines": {"handlers": ["console"], "level": "INFO"}},
 }
+
+SALES_DARAZ_KEYWORDS = [k.strip() for k in os.environ.get(
+    "SALES_DARAZ_KEYWORDS", "laptop,mobile,earbuds,smart watch"
+).split(",") if k.strip()]
+
+SALES_PRICEOYE_URLS = [u.strip() for u in os.environ.get(
+    "SALES_PRICEOYE_URLS", "https://priceoye.pk/mobiles,https://priceoye.pk/earbuds"
+).split(",") if u.strip()]
