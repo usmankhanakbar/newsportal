@@ -1,0 +1,25 @@
+{% comment %}
+  One AdSense unit in the sidebar. size="rectangle" = 300x250, size="tall" = 300x600 (half page).
+  Shown only once its slot ID is set in .env; while DEBUG is on, a placeholder marks the spot.
+{% endcomment %}
+{% if slot and ADSENSE_CLIENT %}
+  <div class="ad">
+    <p class="ad-label">Advertisement</p>
+    <div class="ad-box{% if size == 'tall' %} tall{% endif %}">
+      <ins class="adsbygoogle"
+           style="display:inline-block;width:300px;height:{% if size == 'tall' %}600{% else %}250{% endif %}px"
+           data-ad-client="{{ ADSENSE_CLIENT }}"
+           data-ad-slot="{{ slot }}"></ins>
+    </div>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+{% elif ADS_PLACEHOLDERS %}
+  <div class="ad">
+    <p class="ad-label">Advertisement</p>
+    <div class="ad-box{% if size == 'tall' %} tall{% endif %}">
+      <div class="ad-placeholder{% if size == 'tall' %} tall{% endif %}">
+        Ad {% if size == 'tall' %}300 × 600{% else %}300 × 250{% endif %}<br>set ADSENSE_SLOT_SIDEBAR_{% if size == 'tall' %}STICKY{% else %}TOP{% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}

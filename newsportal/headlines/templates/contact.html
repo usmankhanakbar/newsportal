@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Contact | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1 class="page-title">Contact</h1>
+  <p class="page-intro">Write to us about corrections, feedback, removal requests from publishers, or advertising.</p>
+  <p style="font-size:1.25rem"><a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a></p>
+  <p>We usually reply within two working days. Removal requests from publishers are handled first.</p>
+</div>
+{% endblock %}

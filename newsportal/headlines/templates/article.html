@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:"Story" }} | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1 class="page-title">{{ title|default:"Story" }}</h1>
+  {% if image %}<img class="story-pic" src="{{ image }}" alt="" referrerpolicy="no-referrer" style="margin:1rem 0">{% endif %}
+  {% if summary %}<p>{{ summary }}</p>{% endif %}
+  <p><a class="paper-all" href="{{ url }}" target="_blank" rel="noopener">Read the full story on the newspaper’s site</a></p>
+</div>
+{% endblock %}

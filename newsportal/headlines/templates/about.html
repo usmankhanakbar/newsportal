@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}About | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1 class="page-title">About {{ SITE_NAME }}</h1>
+  <p class="page-intro">{{ SITE_NAME }} puts the day’s stories from five Pakistani newspapers on one page, so you can see what each paper is reporting without opening five sites.</p>
+
+  <h2>What you’ll find here</h2>
+  <p>Headlines from Dawn, The News, Express Tribune, Daily Times and The Nation, collected from their public websites and news feeds about every ten minutes. Pause on any headline (or tap “Summary” on a phone) for a two- or three-sentence summary of the story.</p>
+
+  <h2>How summaries are made</h2>
+  <p>Summaries are picked automatically: our software reads the article on the newspaper’s site and selects the sentences that best represent it. When that isn’t possible, we show the publisher’s own description. Summaries can miss nuance, so always read the full story before relying on it.</p>
+
+  <h2>Who owns the stories</h2>
+  <p>Every headline, picture and article belongs to the newspaper that published it. {{ SITE_NAME }} links to the original article on the publisher’s site, where you can read it in full. We aren’t affiliated with any of these newspapers.</p>
+
+  <h2>Get in touch</h2>
+  <p>Corrections, suggestions or a request from a publisher: <a href="{% url 'contact' %}">contact us</a>.</p>
+</div>
+{% endblock %}

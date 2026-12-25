@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.name }}: latest headlines | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Today’s headlines from {{ paper.name }}, with a short summary of every story.{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">{{ paper.name }}</h1>
+  <p class="page-intro">{% if headlines %}{{ headlines|length }} stories{% if updated %}, updated {{ updated }}{% endif %}. Pause on a headline for a summary; open it to read the full story on {{ paper.name }}’s site.{% else %}No stories from {{ paper.name }} yet.{% endif %}</p>
+  {% if headlines %}
+    <ul class="story-list">
+      {% for a in headlines %}{% include "partials/story_row.html" with paper_name=paper.name %}{% endfor %}
+    </ul>
+  {% elif loading %}
+    <p class="loading">Today’s headlines are being collected. This page will refresh on its own.</p>
+    <script>setTimeout(() => location.reload(), 8000);</script>
+  {% else %}
+    <p class="empty">{{ paper.name }}’s site didn’t return any stories on the last check. They’re fetched again every ten minutes.</p>
+  {% endif %}
+{% endblock %}

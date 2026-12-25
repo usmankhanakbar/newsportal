@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+  .top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.6rem; padding-bottom: 1.6rem;
+         border-bottom: 3px double var(--ink); margin-bottom: 1.4rem; }
+  .top-lead .story-title { font-size: clamp(1.5rem, 2.6vw, 2.05rem); line-height: 1.15; font-weight: 700; margin-top: .7rem; }
+  .top-lead .story-brief { -webkit-line-clamp: 3; font-size: 1.05rem; }
+  .top-more { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); padding-left: 1.6rem; }
+  .top-more li { padding: .9rem 0; border-top: 1px solid var(--rule); }
+  .top-more li:first-child { border-top: 0; padding-top: 0; }
+  .top-more .story-title { font-size: 1.08rem; }
+
+  .papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+  .paper-section { padding: 1.2rem 0 1.4rem; border-top: 1px solid var(--rule); min-width: 0; }
+  .paper-section:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  .paper-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+                border-bottom: 2px solid var(--ink); padding-bottom: .4rem; margin-bottom: .9rem; }
+  .paper-name { font: 700 1.75rem/1 var(--narrow); margin: 0; letter-spacing: -.01em; }
+  .paper-name a { text-decoration: none; }
+  .paper-all { font: 600 .92rem/1 var(--narrow); color: var(--green); text-decoration: none; white-space: nowrap; }
+  .paper-all:hover { text-decoration: underline; }
+  .paper-lead { margin-bottom: .9rem; }
+  .paper-lead .story-title { font-size: 1.25rem; margin-top: .55rem; }
+  .paper-section .story-list > li:first-child { border-top: 1px solid var(--rule); padding-top: .95rem; }
+  .paper-section .story-row { grid-template-columns: minmax(0, 1fr); }
+  .paper-section .story-row > a { display: none; }
+
+  @media (max-width: 820px) {
+    .top, .papers { grid-template-columns: minmax(0, 1fr); }
+    .top-more { border-left: 0; padding-left: 0; }
+    .paper-section:nth-child(2) { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  }
+{% endblock %}
+
+{% block content %}
+  {% if loading %}
+    <h1 class="page-title">Fetching today’s headlines</h1>
+    <p class="page-intro">The latest stories from all five newspapers are being collected. This page will refresh on its own in a few seconds.</p>
+    <script>setTimeout(() => location.reload(), 8000);</script>
+  {% else %}
+    <h1 class="page-title" style="position:absolute;left:-9999px">Today’s headlines from Pakistan’s newspapers</h1>
+
+    {% if top_stories %}
+    <section class="top" aria-label="Top stories">
+      {% with lead=top_stories.0 %}
+      <article class="top-lead story" data-url="{{ lead.link }}" data-paper="{{ lead.paper }}" data-title="{{ lead.title }}" data-brief="{{ lead.summary }}">
+        <a href="{{ lead.link }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          {% if lead.image %}<img class="story-pic" src="{{ lead.image }}" alt="" width="720" height="480" referrerpolicy="no-referrer" onerror="this.remove()">
+          {% else %}<div class="story-pic-empty">{{ lead.paper }}</div>{% endif %}
+        </a>
+        <h2 class="story-title"><a href="{{ lead.link }}" target="_blank" rel="noopener">{{ lead.title }}</a></h2>
+        <p class="story-source" style="margin-top:.45rem">{{ lead.paper }}</p>
+        {% if lead.summary %}<p class="story-brief">{{ lead.summary }}</p>{% endif %}
+        <button type="button" class="summary-btn" aria-expanded="false">Summary</button>
+      </article>
+      {% endwith %}
+      <ul class="top-more">
+        {% for a in top_stories|slice:"1:" %}
+          <li class="story" data-url="{{ a.link }}" data-paper="{{ a.paper }}" data-title="{{ a.title }}" data-brief="{{ a.summary }}">
+            <p class="story-source">{{ a.paper }}</p>
+            <h2 class="story-title"><a href="{{ a.link }}" target="_blank" rel="noopener">{{ a.title }}</a></h2>
+            {% if a.summary %}<p class="story-brief">{{ a.summary }}</p>{% endif %}
+            <button type="button" class="summary-btn" aria-expanded="false">Summary</button>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <div class="papers">
+      {% for p in sections %}
+        <section class="paper-section" aria-labelledby="h-{{ p.key }}">
+          <div class="paper-head">
+            <h2 class="paper-name" id="h-{{ p.key }}"><a href="{% url p.url_name %}">{{ p.name }}</a></h2>
+            <a class="paper-all" href="{% url p.url_name %}">All {{ p.articles|length }} stories</a>
+          </div>
+          {% for a in p.lead %}
+            <article class="paper-lead story" data-url="{{ a.link }}" data-paper="{{ p.name }}" data-title="{{ a.title }}" data-brief="{{ a.summary }}">
+              <a href="{{ a.link }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                {% if a.image %}<img class="story-pic" src="{{ a.image }}" alt="" loading="lazy" width="480" height="320" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+              </a>
+              <h3 class="story-title"><a href="{{ a.link }}" target="_blank" rel="noopener">{{ a.title }}</a></h3>
+              {% if a.summary %}<p class="story-brief">{{ a.summary }}</p>{% endif %}
+              <button type="button" class="summary-btn" aria-expanded="false">Summary</button>
+            </article>
+          {% empty %}
+            <p class="empty">{{ p.name }} hasn’t published new stories we could read. Try its page again in a few minutes.</p>
+          {% endfor %}
+          {% if p.rest %}
+          <ul class="story-list">
+            {% for a in p.rest %}{% include "partials/story_row.html" with paper_name=p.name %}{% endfor %}
+          </ul>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1 class="page-title">Privacy Policy</h1>
+  <p class="page-intro">Last updated {% now "j F Y" %}. This page explains what information {{ SITE_NAME }} ({{ request.get_host }}) and its advertising partners collect when you visit, and the choices you have.</p>
+
+  <h2>Information we collect</h2>
+  <p>We don’t ask you to create an account and we don’t collect your name or email unless you write to us. Like most websites, our server keeps standard logs (IP address, browser type, pages visited and the time of the visit) to keep the site running and secure. Logs are kept for a limited time and aren’t sold or shared except as required by law.</p>
+
+  <h2>Cookies</h2>
+  <p>Cookies are small files a website stores in your browser. {{ SITE_NAME }} itself only uses cookies needed for the site to work. Our advertising partner, Google, uses cookies as described below.</p>
+
+  <h2>Advertising (Google AdSense)</h2>
+  <ul>
+    <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+    <li>Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the internet.</li>
+    <li>You may opt out of personalised advertising by visiting <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google Ads Settings</a>. Alternatively, you can opt out of some third-party vendors’ use of cookies for personalised advertising at <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">www.aboutads.info</a>.</li>
+    <li>Learn how Google uses information from sites that use its services: <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How Google uses information from sites or apps that use our services</a>, and <a href="https://policies.google.com/technologies/ads" rel="noopener" target="_blank">How Google uses cookies in advertising</a>.</li>
+  </ul>
+  <p>Visitors from the European Economic Area, the UK and Switzerland are asked for consent before personalised ads are shown, through Google’s consent message.</p>
+
+  <h2>Links to other sites</h2>
+  <p>Headlines link to the newspapers’ own websites. Their privacy policies, not ours, apply once you’re on their sites.</p>
+
+  <h2>Children</h2>
+  <p>{{ SITE_NAME }} isn’t directed at children under 13 and doesn’t knowingly collect information from them.</p>
+
+  <h2>Changes and contact</h2>
+  <p>We’ll update this page if our practices change. Questions about privacy: <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.</p>
+</div>
+{% endblock %}

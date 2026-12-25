@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}News from {{ the_day|date:"l, j F Y" }} | {{ SITE_NAME }} Archive{% endblock %}
+{% block meta_description %}{{ count }} stories from Pakistan’s newspapers on {{ the_day|date:"j F Y" }}, with a short summary of each.{% endblock %}
+
+{% block extra_css %}
+  .day-nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1.4rem;
+             font: 600 .98rem/1.3 var(--narrow); padding-bottom: .8rem; border-bottom: 3px double var(--ink); }
+  .day-nav a { color: var(--green); text-decoration: none; }
+  .day-nav a:hover { text-decoration: underline; }
+  .day-paper { margin: 0 0 1.8rem; }
+  .day-paper h2 { font: 700 1.6rem/1 var(--narrow); margin: 0 0 .9rem; padding-bottom: .4rem; border-bottom: 2px solid var(--ink); }
+  .day-list { list-style: none; margin: 0; padding: 0; }
+  .day-list li { padding: .85rem 0; border-top: 1px solid var(--rule); }
+  .day-list li:first-child { border-top: 0; padding-top: 0; }
+  .day-text { margin: .35rem 0 0; color: var(--ink); line-height: 1.6; max-width: 72ch; }
+  .day-text.brief { color: var(--ink-soft); }
+{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">{{ the_day|date:"l, j F Y" }}</h1>
+  <p class="page-intro">{{ count }} stories from that day, with NewsHub’s summary of each. Open a headline to read the full story on the newspaper’s site.</p>
+  <nav class="day-nav" aria-label="Other days">
+    {% if prev_day %}<a href="{% url 'archive_day' prev_day.year prev_day.month prev_day.day %}">Earlier: {{ prev_day|date:"j M Y" }}</a>{% else %}<span></span>{% endif %}
+    <a href="{% url 'archive' %}">All days</a>
+    {% if next_day %}<a href="{% url 'archive_day' next_day.year next_day.month next_day.day %}">Later: {{ next_day|date:"j M Y" }}</a>{% else %}<span></span>{% endif %}
+  </nav>
+
+  {% for p in sections %}
+    <section class="day-paper" aria-labelledby="d-{{ p.key }}">
+      <h2 id="d-{{ p.key }}">{{ p.name }}</h2>
+      <ul class="day-list">
+        {% for a in p.articles %}
+          <li>
+            <h3 class="story-title"><a href="{{ a.link }}" target="_blank" rel="noopener">{{ a.title }}</a></h3>
+            {% if a.text %}<p class="day-text{% if a.summary_kind != 'summary' %} brief{% endif %}">{{ a.text }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+{% endblock %}

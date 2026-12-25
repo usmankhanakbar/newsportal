@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Page not found | {{ SITE_NAME }}{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block content %}
+  <h1 class="page-title">This page doesn’t exist</h1>
+  <p class="page-intro">The link may be old or mistyped. Today’s headlines are on the <a href="{% url 'home' %}">front page</a>, and every story is listed under <a href="{% url 'daily' %}">Daily News</a>.</p>
+{% endblock %}

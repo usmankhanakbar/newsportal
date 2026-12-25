@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Latest Sales: deals from Pakistan’s online stores | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Current sales and price drops from Daraz, PriceOye and Pakistan’s grocery stores, with the discount and when each deal ends.{% endblock %}
+
+{% block extra_css %}
+  .filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .7rem; }
+  .filters-label { font: 600 .9rem/2.1rem var(--narrow); color: var(--ink-soft); margin-right: .2rem; }
+  .chip {
+    font: 600 .95rem/1 var(--narrow); padding: .5rem .85rem; border: 1px solid var(--rule); border-radius: 999px;
+    text-decoration: none; color: var(--ink); background: var(--sheet);
+  }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-current="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .deals { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 1.3rem 1.2rem;
+           grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .deal { display: flex; flex-direction: column; border-top: 3px solid var(--ink); padding-top: .7rem; min-width: 0; }
+  .deal.featured { border-top-color: var(--green); }
+  .deal-pic { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--green-wash); border-radius: 2px;
+              overflow: hidden; }
+  .deal-pic img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .deal-pic .none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                    font: 700 1.4rem/1 var(--narrow); color: var(--green); }
+  .off { position: absolute; top: .5rem; left: .5rem; background: var(--green); color: #fff;
+         font: 700 .95rem/1 var(--narrow); padding: .35rem .5rem; border-radius: 2px; }
+  .deal-store { font: 600 .85rem/1.2 var(--narrow); color: var(--green); margin: .6rem 0 .2rem; }
+  .deal-title { font: 600 1rem/1.3 var(--serif); margin: 0; }
+  .deal-title a { text-decoration: none; }
+  .deal-title a:hover { text-decoration: underline; }
+  .deal-price { margin: .45rem 0 0; font: 700 1.25rem/1.1 var(--narrow); }
+  .deal-price s { font-weight: 500; font-size: .95rem; color: var(--ink-soft); margin-left: .35rem; }
+  .deal-note { margin: .3rem 0 0; font: 500 .88rem/1.35 var(--narrow); color: var(--ink-soft); }
+  .deal-ends { margin: .3rem 0 0; font: 600 .85rem/1.2 var(--narrow); color: var(--ink-soft); }
+  .deal-ends.soon { color: #A33A16; }
+  .deal-go { margin-top: .7rem; align-self: flex-start; font: 700 .95rem/1 var(--narrow); color: #fff;
+             background: var(--ink); padding: .6rem .9rem; border-radius: 2px; text-decoration: none; }
+  .deal-go:hover { background: var(--green); }
+  .disclosure { font: 500 .88rem/1.4 var(--narrow); color: var(--ink-soft); margin: 1.6rem 0 0;
+                padding-top: .8rem; border-top: 1px solid var(--rule); }
+  .pager { display: flex; gap: 1rem; margin-top: 1.4rem; font: 600 .95rem/1 var(--narrow); }
+  .pager a { color: var(--green); }
+{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Latest Sales</h1>
+  <p class="page-intro">Current deals from Pakistan’s online stores. Prices are in rupees and can change at the store, so check before you buy.</p>
+
+  {% if any_deals %}
+    <div class="filters" role="navigation" aria-label="Filter by store">
+      <span class="filters-label">Store</span>
+      <a class="chip" href="?{% if category %}category={{ category }}{% endif %}" {% if not store %}aria-current="true"{% endif %}>All stores</a>
+      {% for s in stores %}
+        <a class="chip" href="?store={{ s.slug }}{% if category %}&amp;category={{ category }}{% endif %}" {% if store == s.slug %}aria-current="true"{% endif %}>{{ s.name }}</a>
+      {% endfor %}
+    </div>
+    {% if categories|length > 1 %}
+    <div class="filters" role="navigation" aria-label="Filter by category">
+      <span class="filters-label">Category</span>
+      <a class="chip" href="?{% if store %}store={{ store }}{% endif %}" {% if not category %}aria-current="true"{% endif %}>Everything</a>
+      {% for code, label in categories %}
+        <a class="chip" href="?category={{ code }}{% if store %}&amp;store={{ store }}{% endif %}" {% if category == code %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if deals %}
+      <ul class="deals">
+        {% for d in deals %}
+          <li class="deal{% if d.featured %} featured{% endif %}">
+            <a class="deal-pic" href="{{ d.url }}" target="_blank" rel="{% if d.is_affiliate %}sponsored {% endif %}noopener" tabindex="-1" aria-hidden="true">
+              {% if d.image_url %}<img src="{{ d.image_url }}" alt="" loading="lazy" width="300" height="300" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+              <span class="none" {% if d.image_url %}style="z-index:-1"{% endif %}>{{ d.store.name }}</span>
+              {% if d.percent_off %}<span class="off">−{{ d.percent_off }}%</span>{% endif %}
+            </a>
+            <p class="deal-store">{{ d.store.name }}</p>
+            <h2 class="deal-title"><a href="{{ d.url }}" target="_blank" rel="{% if d.is_affiliate %}sponsored {% endif %}noopener">{{ d.title }}</a></h2>
+            <p class="deal-price">Rs {{ d.price|intcomma }}{% if d.percent_off %}<s>Rs {{ d.original_price|intcomma }}</s>{% endif %}</p>
+            {% if d.note %}<p class="deal-note">{{ d.note }}</p>{% endif %}
+            {% if d.ends_at %}<p class="deal-ends{% if d.ends_soon %} soon{% endif %}">{% if d.ends_soon %}Ends {{ d.ends_at|naturaltime }}{% else %}Ends {{ d.ends_at|date:"j M" }}{% endif %}</p>{% endif %}
+            <a class="deal-go" href="{{ d.url }}" target="_blank" rel="{% if d.is_affiliate %}sponsored {% endif %}noopener">See it on {{ d.store.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if page.has_other_pages %}
+        <nav class="pager" aria-label="Pages">
+          {% if page.has_previous %}<a href="?{% if store %}store={{ store }}&amp;{% endif %}{% if category %}category={{ category }}&amp;{% endif %}page={{ page.previous_page_number }}">Newer deals</a>{% endif %}
+          <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a href="?{% if store %}store={{ store }}&amp;{% endif %}{% if category %}category={{ category }}&amp;{% endif %}page={{ page.next_page_number }}">More deals</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="empty">No deals match these filters right now. Try another store or category.</p>
+    {% endif %}
+    <p class="disclosure">Some links on this page are affiliate links: if you buy through them, {{ SITE_NAME }} may earn a commission at no extra cost to you. Stores set their own prices and stock.</p>
+  {% else %}
+    <p class="empty">No sales are listed right now. New deals are added daily, so check back soon.</p>
+    {% if user.is_staff %}<p><a class="paper-all" href="{% url 'admin:headlines_deal_add' %}">Add a deal</a> or import a CSV with <code>python manage.py import_deals deals.csv</code>.</p>{% endif %}
+  {% endif %}
+{% endblock %}

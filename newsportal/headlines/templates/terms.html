@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Terms & Disclaimer | {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="prose">
+  <h1 class="page-title">Terms &amp; Disclaimer</h1>
+  <p class="page-intro">By using {{ SITE_NAME }} you agree to these terms.</p>
+  <h2>Content belongs to its publishers</h2>
+  <p>Headlines, images and articles belong to the newspapers that published them and are shown here with a link to the original story. If you’re a publisher and want a story or your paper removed, <a href="{% url 'contact' %}">contact us</a> and we’ll act promptly.</p>
+  <h2>Accuracy</h2>
+  <p>Summaries are produced automatically and may leave out context or contain mistakes. {{ SITE_NAME }} doesn’t verify the stories it lists and isn’t responsible for their content. Read the original article before relying on any information.</p>
+  <h2>No warranty</h2>
+  <p>The site is provided as it is, without guarantees that it will be available, complete or error-free.</p>
+  <h2>Advertising</h2>
+  <p>Ads on this site are provided by Google. We don’t endorse the products or services advertised.</p>
+</div>
+{% endblock %}

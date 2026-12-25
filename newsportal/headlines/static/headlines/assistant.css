@@ -1,0 +1,90 @@
+/* NewsHub assistant: launcher (bottom right), chat panel (right column, below the top ad), results (main panel). */
+
+.assist-launcher {
+  position: fixed; right: 20px; bottom: 20px; z-index: 60;
+  display: flex; align-items: center; gap: .6rem;
+}
+.assist-bubble {
+  background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); border-radius: 18px 18px 4px 18px;
+  padding: .55rem .85rem; font: 600 .98rem/1.2 var(--narrow); box-shadow: 0 6px 20px rgba(23, 33, 49, .16);
+  cursor: pointer;
+}
+.assist-bubble[hidden] { display: none; }
+.assist-fab {
+  width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: var(--green); color: #fff;
+  box-shadow: 0 8px 24px rgba(11, 93, 59, .35); cursor: pointer; display: grid; place-items: center;
+}
+.assist-fab:hover { background: #094E31; }
+.assist-fab svg { width: 28px; height: 28px; }
+body.assist-open .assist-launcher { display: none; }
+
+/* The panel lives in the sidebar, below the top ad. While it's open, the tall ad below stops sticking rather than
+   being covered: AdSense doesn't allow content placed over ads. */
+.assist {
+  display: none; flex-direction: column; background: var(--sheet); border: 1px solid var(--rule);
+  border-top: 4px solid var(--green); height: min(620px, calc(100vh - 2rem));
+}
+body.assist-open .assist { display: flex; position: sticky; top: 1rem; z-index: 5; }
+body.assist-open .sidebar-sticky { position: static; }
+.assist-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+               padding: .7rem .9rem; border-bottom: 1px solid var(--rule); }
+.assist-head h2 { margin: 0; font: 700 1.1rem/1.1 var(--narrow); }
+.assist-head small { display: block; font: 500 .78rem/1.2 var(--narrow); color: var(--ink-soft); margin-top: .15rem; }
+.assist-close { border: 0; background: none; color: var(--ink-soft); font: 700 1.4rem/1 var(--narrow); cursor: pointer;
+                padding: .2rem .45rem; border-radius: 2px; }
+.assist-close:hover { color: var(--ink); background: var(--paper); }
+.assist-log { flex: 1; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .7rem;
+              overscroll-behavior: contain; }
+.msg { max-width: 88%; padding: .6rem .75rem; font: 400 .97rem/1.5 var(--serif); border-radius: 12px; white-space: pre-wrap; }
+.msg.bot { align-self: flex-start; background: var(--paper); border-bottom-left-radius: 3px; }
+.msg.me { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 3px; }
+.msg.wait { color: var(--ink-soft); font-style: italic; }
+.msg .show-results { display: inline-block; margin-top: .45rem; font: 700 .88rem/1 var(--narrow); color: var(--green);
+                     background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+                     text-underline-offset: 3px; }
+.assist-chips { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0 .9rem .6rem; }
+.assist-chips button { font: 600 .85rem/1 var(--narrow); padding: .42rem .65rem; border: 1px solid var(--rule);
+                       background: var(--sheet); color: var(--ink); border-radius: 999px; cursor: pointer; }
+.assist-chips button:hover { border-color: var(--green); color: var(--green); }
+.assist-form { display: flex; gap: .4rem; padding: .7rem .9rem .9rem; border-top: 1px solid var(--rule); }
+.assist-form input { flex: 1; min-width: 0; font: 400 .98rem/1.2 var(--serif); padding: .55rem .65rem;
+                     border: 1px solid var(--ink-soft); border-radius: 2px; color: var(--ink); background: #fff; }
+.assist-form button { font: 700 .95rem/1 var(--narrow); padding: 0 .85rem; border: 0; border-radius: 2px;
+                      background: var(--ink); color: #fff; cursor: pointer; }
+.assist-form button:disabled { opacity: .5; cursor: default; }
+
+/* Results in the main panel */
+.assist-results[hidden] { display: none; }
+.assist-results-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+                       border-bottom: 3px double var(--ink); padding-bottom: .6rem; margin-bottom: 1.1rem; }
+.assist-results-head h2 { margin: 0; font: 700 1.55rem/1.1 var(--narrow); }
+.assist-results-head p { margin: .25rem 0 0; color: var(--ink-soft); font-size: .95rem; }
+.assist-back { font: 700 .95rem/1 var(--narrow); color: var(--green); background: none; border: 1px solid var(--green);
+               padding: .5rem .8rem; border-radius: 2px; cursor: pointer; }
+.assist-back:hover { background: var(--green); color: #fff; }
+.assist-results h3.group { font: 700 1.15rem/1 var(--narrow); margin: 1.2rem 0 .7rem; padding-bottom: .35rem;
+                           border-bottom: 2px solid var(--ink); }
+.a-meta { font: 600 .85rem/1.2 var(--narrow); color: var(--green); margin: 0 0 .25rem; }
+.a-meta a { color: var(--ink-soft); }
+.a-text { margin: .35rem 0 0; color: var(--ink-soft); line-height: 1.55; max-width: 72ch; }
+.a-deals { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.a-deal { border-top: 3px solid var(--ink); padding-top: .6rem; display: flex; flex-direction: column; min-width: 0; }
+.a-deal .pic { position: relative; display: block; aspect-ratio: 1/1; background: var(--green-wash); border-radius: 2px; overflow: hidden; }
+.a-deal .pic img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.a-deal .off { position: absolute; top: .45rem; left: .45rem; background: var(--green); color: #fff; font: 700 .9rem/1 var(--narrow);
+               padding: .3rem .45rem; border-radius: 2px; }
+.a-deal .store { font: 600 .82rem/1.2 var(--narrow); color: var(--green); margin: .5rem 0 .15rem; }
+.a-deal .title { font: 600 .98rem/1.3 var(--serif); margin: 0; }
+.a-deal .title a { text-decoration: none; }
+.a-deal .price { margin: .4rem 0 0; font: 700 1.15rem/1.1 var(--narrow); }
+.a-deal .price s { font-weight: 500; font-size: .9rem; color: var(--ink-soft); margin-left: .3rem; }
+
+@media (max-width: 1060px) {
+  /* No right column on narrow screens: the chat opens as a sheet from the bottom. */
+  body.assist-open .assist { position: fixed; left: 0; right: 0; bottom: 0; top: auto; height: min(72vh, 560px);
+                             z-index: 70; border-left: 0; border-right: 0; box-shadow: 0 -10px 30px rgba(23, 33, 49, .2); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .assist-fab { transition: transform .15s; }
+  .assist-fab:hover { transform: scale(1.06); }
+}

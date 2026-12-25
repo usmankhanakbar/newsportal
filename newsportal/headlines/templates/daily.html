@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Daily News: every headline from today’s papers | {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}The full list of today’s stories from Dawn, The News, Express Tribune, Daily Times and The Nation.{% endblock %}
+
+{% block extra_css %}
+  .tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1.2rem; border-bottom: 2px solid var(--ink); }
+  .tab {
+    font: 600 1.02rem/1 var(--narrow); padding: .7rem 1rem .65rem; border: 1px solid var(--rule); border-bottom: 0;
+    background: var(--paper); color: var(--ink-soft); cursor: pointer; border-radius: 2px 2px 0 0; margin-bottom: -2px;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .retry { font: 600 .95rem/1 var(--narrow); padding: .5rem .9rem; border: 1px solid var(--green); background: none;
+           color: var(--green); cursor: pointer; border-radius: 2px; }
+{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Daily News</h1>
+  <p class="page-intro">Every story from today’s papers. Pick a paper; pause on a headline for its summary. Earlier days are in the <a href="{% url 'archive' %}">Archive</a>.</p>
+
+  <div class="tabs" role="tablist" aria-label="Newspapers">
+    {% for p in papers.values %}
+      <button type="button" class="tab" role="tab" id="tab-{{ p.key }}" data-paper="{{ p.key }}"
+              aria-controls="panel" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">{{ p.name }}</button>
+    {% endfor %}
+  </div>
+  <div id="panel" role="tabpanel" aria-live="polite">
+    <p class="loading">Loading headlines…</p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const panel = document.getElementById('panel');
+  const tabs = [...document.querySelectorAll('.tab')];
+  const store = {};        // paper -> articles, once loaded
+  let active = null, retryTimer = null;
+
+  function node(tag, props, kids) {
+    const n = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(k => k && n.append(k));
+    return n;
+  }
+  function row(a, paperName) {
+    const pic = a.image
+      ? node('img', { className: 'story-pic', src: a.image, alt: '', loading: 'lazy', width: 132, height: 99,
+                      referrerPolicy: 'no-referrer', onerror() { this.replaceWith(node('div', { className: 'story-pic-empty', textContent: paperName[0] })); } })
+      : node('div', { className: 'story-pic-empty', textContent: paperName[0] });
+    const link = (text, extra) => node('a', Object.assign({ href: a.link, target: '_blank', rel: 'noopener', textContent: text || '' }, extra || {}));
+    const li = node('li', { className: 'story' }, [
+      node('div', { className: 'story-row' }, [
+        node('a', { href: a.link, target: '_blank', rel: 'noopener', tabIndex: -1 }, [pic]),
+        node('div', {}, [
+          node('h3', { className: 'story-title' }, [link(a.title)]),
+          a.summary ? node('p', { className: 'story-brief', textContent: a.summary }) : null,
+          node('button', { type: 'button', className: 'summary-btn', textContent: 'Summary' }),
+        ]),
+      ]),
+    ]);
+    Object.assign(li.dataset, { url: a.link, paper: paperName, title: a.title, brief: a.summary || '' });
+    return li;
+  }
+  function render(paper, name, articles) {
+    if (!articles.length) {
+      panel.replaceChildren(node('p', { className: 'empty', textContent: name + '’s site didn’t return any stories on the last check. They’re fetched again every ten minutes.' }));
+      return;
+    }
+    panel.replaceChildren(
+      node('p', { className: 'updated', textContent: articles.length + ' stories from ' + name }),
+      node('ul', { className: 'story-list', style: 'margin-top:.8rem' }, articles.map(a => row(a, name))));
+  }
+  function load(paper, attempt) {
+    clearTimeout(retryTimer);
+    const name = document.getElementById('tab-' + paper).textContent;
+    if (store[paper]) return render(paper, name, store[paper]);
+    if (!attempt) panel.replaceChildren(node('p', { className: 'loading', textContent: 'Loading ' + name + '…' }));
+    fetch('/api/daily/' + paper + '/')
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(data => {
+        if (active !== paper) return;
+        if (data.loading) {   // the first collection of the day is still running
+          panel.replaceChildren(node('p', { className: 'loading', textContent: 'Today’s headlines are still being collected. Checking again…' }));
+          retryTimer = setTimeout(() => load(paper, (attempt || 0) + 1), 4000);
+          return;
+        }
+        store[paper] = data.articles || [];
+        render(paper, name, store[paper]);
+      })
+      .catch(() => {
+        if (active !== paper) return;
+        panel.replaceChildren(
+          node('p', { className: 'empty', textContent: 'Couldn’t load ' + name + '’s headlines. Check your connection and try again.' }),
+          node('button', { type: 'button', className: 'retry', textContent: 'Try again', onclick: () => load(paper) }));
+      });
+  }
+  function select(paper, push) {
+    active = paper;
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.paper === paper)));
+    if (push) history.replaceState(null, '', '?paper=' + paper);
+    load(paper);
+  }
+  tabs.forEach(t => t.addEventListener('click', () => select(t.dataset.paper, true)));
+  document.querySelector('.tabs').addEventListener('keydown', e => {   // arrow keys move between tabs
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus(); select(next.dataset.paper, true);
+  });
+  const wanted = new URLSearchParams(location.search).get('paper');
+  select(tabs.some(t => t.dataset.paper === wanted) ? wanted : tabs[0].dataset.paper, false);
+})();
+</script>
+{% endblock %}
