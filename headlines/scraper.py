@@ -250,6 +250,25 @@ def get_the_news():
     return enrich_articles(articles)
 
 
+def get_business_recorder():
+    articles = fetch_rss(["https://www.brecorder.com/feeds/latest-news", "https://www.brecorder.com/feeds/pakistan"])
+    if not articles:
+        articles = parse_article_links(fetch_html("https://www.brecorder.com/"),
+                                       ["h2.story__title a", "h2 a[href*='/news/']", "h3 a[href*='/news/']"],
+                                       "https://www.brecorder.com/")
+    return enrich_articles(articles)
+
+
+def get_pakistan_today():
+    articles = fetch_rss(["https://www.pakistantoday.com.pk/feed/",
+                          "https://www.pakistantoday.com.pk/category/national/feed/"])
+    if not articles:
+        articles = parse_article_links(fetch_html("https://www.pakistantoday.com.pk/"),
+                                       ["h3.entry-title a", "h2.entry-title a", "article h3 a[href]"],
+                                       "https://www.pakistantoday.com.pk/")
+    return enrich_articles(articles)
+
+
 def get_tribune():
     articles = fetch_rss(["https://tribune.com.pk/feed/home", "https://tribune.com.pk/pakistan/feed/",
                           "https://tribune.com.pk/feed/pakistan"])
@@ -280,14 +299,25 @@ def get_nation():
 
 # key -> display name, page URL name, fetcher, the domains its articles live on (for summaries)
 PAPERS = {
-    "dawn": {"name": "Dawn", "url_name": "dawn", "fetcher": get_dawn, "domains": ["dawn.com"]},
-    "the_news": {"name": "The News", "url_name": "thenews", "fetcher": get_the_news, "domains": ["thenews.com.pk"]},
+    "brecorder": {"name": "Business Recorder", "url_name": "brecorder", "fetcher": get_business_recorder,
+                  "domains": ["brecorder.com"]},
+    "pakistan_today": {"name": "Pakistan Today", "url_name": "pakistantoday", "fetcher": get_pakistan_today,
+                       "domains": ["pakistantoday.com.pk"]},
     "tribune": {"name": "Express Tribune", "url_name": "tribune", "fetcher": get_tribune,
                 "domains": ["tribune.com.pk"]},
     "daily_times": {"name": "Daily Times", "url_name": "dailytimes", "fetcher": get_daily_times,
                     "domains": ["dailytimes.com.pk"]},
     "nation": {"name": "The Nation", "url_name": "thenation", "fetcher": get_nation, "domains": ["nation.com.pk"]},
+    # Off by default (NEWSHUB_SKIP_PAPERS): their Cloudflare protection refuses requests from data-centre servers.
+    "dawn": {"name": "Dawn", "url_name": "dawn", "fetcher": get_dawn, "domains": ["dawn.com"]},
+    "the_news": {"name": "The News", "url_name": "thenews", "fetcher": get_the_news, "domains": ["thenews.com.pk"]},
 }
+
+def active_papers() -> dict:
+    """PAPERS minus the ones settings.NEWSHUB_SKIP_PAPERS turns off."""
+    skip = set(getattr(settings, "NEWSHUB_SKIP_PAPERS", []) or [])
+    return {k: m for k, m in PAPERS.items() if k not in skip}
+
 
 ALLOWED_DOMAINS = sorted({d for p in PAPERS.values() for d in p["domains"]})
 
@@ -341,8 +371,11 @@ def refresh_all(only_if_stale: bool = False) -> bool:
                 return key, []
 
         papers = {}
-        with ThreadPoolExecutor(max_workers=len(PAPERS)) as ex:
-            for fut in as_completed([ex.submit(one, k, m) for k, m in PAPERS.items()]):
+        active = active_papers()
+        if not active:
+            return True
+        with ThreadPoolExecutor(max_workers=len(active)) as ex:
+            for fut in as_completed([ex.submit(one, k, m) for k, m in active.items()]):
                 key, articles = fut.result()
                 if not articles and previous.get(key, {}).get("articles"):
                     articles = previous[key]["articles"]  # keep yesterday's list rather than an empty one
@@ -377,11 +410,20 @@ def refresh_in_background() -> None:
 
 
 def papers_for_display() -> tuple[dict, float | None]:
-    """The cached papers in display order (empty lists until the first refresh), and when they were fetched."""
+    """The papers to show, in display order, and when they were fetched.
+
+    Before the first refresh every active paper is listed (with empty lists). After it, a paper with no headlines
+    (its site blocked or failed) is left out of the nav, the front page and the Daily News tabs."""
     snapshot = get_snapshot()
     refresh_in_background()
     stored = snapshot.get("papers", {})
-    papers = {key: {"key": key, "name": meta["name"], "url_name": meta["url_name"],
-                    "articles": stored.get(key, {}).get("articles", [])}
-              for key, meta in PAPERS.items()}
-    return papers, snapshot.get("updated")
+    updated = snapshot.get("updated")
+    papers = {key: paper_entry(key, stored.get(key, {}).get("articles", [])) for key in active_papers()}
+    if updated:
+        papers = {k: p for k, p in papers.items() if p["articles"]}
+    return papers, updated
+
+
+def paper_entry(key: str, articles=None) -> dict:
+    meta = PAPERS[key]
+    return {"key": key, "name": meta["name"], "url_name": meta["url_name"], "articles": articles or []}

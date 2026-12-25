@@ -292,9 +292,9 @@ class ArchiveTests(TestCase):
     def test_refresh_stores_articles_once(self):
         from .models import Article
         self.fill()
-        self.assertEqual(Article.objects.count(), 60)  # 5 papers x 12
+        self.assertEqual(Article.objects.count(), 12 * len(scraper.PAPERS))  # every paper x 12
         self.fill()                                    # the same stories again: no duplicates
-        self.assertEqual(Article.objects.count(), 60)
+        self.assertEqual(Article.objects.count(), 12 * len(scraper.PAPERS))
         a = Article.objects.get(link="https://www.dawn.com/news/dawn-3")
         self.assertEqual((a.paper, a.brief), ("dawn", "Brief 3."))
 
@@ -344,7 +344,7 @@ class ArchiveTests(TestCase):
         day = self.client.get(f"/archive/{today.year}/{today.month}/{today.day}/")
         self.assertEqual(day.status_code, 200)
         body = day.content.decode()
-        self.assertIn("60 stories from that day", body)
+        self.assertIn(f"{12 * len(scraper.PAPERS)} stories from that day", body)
         self.assertIn("Brief 0.", body)               # the text is shown on the page, not only on hover
         self.assertEqual(self.client.get("/archive/2001/1/1/").status_code, 404)
         self.assertEqual(self.client.get("/archive/2026/2/30/").status_code, 404)
@@ -496,3 +496,47 @@ def _test_date_only_questions_mix_the_papers(self):
 
 
 AssistantTests.test_date_only_questions_mix_the_papers = _test_date_only_questions_mix_the_papers
+
+
+def _test_blocked_paper_is_hidden_but_its_page_still_works(self):
+    papers = stand_in_papers()
+    papers["dawn"] = {**papers["dawn"], "fetcher": lambda: []}  # e.g. Cloudflare refuses the server
+    with mock.patch.dict(scraper.PAPERS, papers):
+        scraper.refresh_all()
+    home = self.client.get("/").content.decode()
+    self.assertNotIn('id="h-dawn"', home)          # no empty Dawn section on the front page
+    self.assertIn('id="h-tribune"', home)
+    self.assertNotIn('href="/dawn/"', home)         # and no Dawn link in the nav
+    self.assertIn('href="/tribune/"', home)
+    self.assertEqual(self.client.get("/dawn/").status_code, 200)   # old links still open, with the "no stories" note
+    self.assertEqual(self.client.get("/api/daily/dawn/").json()["articles"], [])
+
+
+def _test_skipped_papers_are_not_fetched(self):
+    calls = []
+    papers = stand_in_papers()
+    papers["the_news"] = {**papers["the_news"], "fetcher": lambda: calls.append(1) or []}
+    with self.settings(NEWSHUB_SKIP_PAPERS=["the_news"]), mock.patch.dict(scraper.PAPERS, papers):
+        scraper.refresh_all()
+        self.assertEqual(calls, [])
+        self.assertNotIn("the_news", scraper.get_snapshot()["papers"])
+        self.assertNotIn('href="/thenews/"', self.client.get("/").content.decode())
+
+
+PageTests.test_blocked_paper_is_hidden_but_its_page_still_works = _test_blocked_paper_is_hidden_but_its_page_still_works
+PageTests.test_skipped_papers_are_not_fetched = _test_skipped_papers_are_not_fetched
+
+
+def _test_dawn_and_the_news_are_off_by_default(self):
+    from django.conf import settings as live
+    self.assertEqual(sorted(live.NEWSHUB_SKIP_PAPERS), [])   # the tests below switch every paper on
+    with self.settings(NEWSHUB_SKIP_PAPERS=["dawn", "the_news"]):
+        self.assertEqual(list(scraper.active_papers()),
+                         ["brecorder", "pakistan_today", "tribune", "daily_times", "nation"])
+
+
+PageTests.test_dawn_and_the_news_are_off_by_default = _test_dawn_and_the_news_are_off_by_default
+
+# The tests use stand-ins for every paper, including the ones production switches off.
+for _cls in (ScraperTests, SummaryTests, PageTests, SalesTests, ArchiveTests, AssistantTests):
+    override_settings(NEWSHUB_SKIP_PAPERS=[])(_cls)

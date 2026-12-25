@@ -49,9 +49,17 @@ def home_view(request):
 
 def _paper_view(request, key):
     papers, updated = scraper.papers_for_display()
-    paper = papers[key]
+    paper = papers.get(key) or scraper.paper_entry(key)  # hidden from the nav when empty, but the page still works
     return render(request, "paper.html", {**_common(papers, updated), "paper": paper, "newspaper": paper["name"],
                                           "headlines": paper["articles"]})
+
+
+def brecorder_view(request):
+    return _paper_view(request, "brecorder")
+
+
+def pakistantoday_view(request):
+    return _paper_view(request, "pakistan_today")
 
 
 def dawn_view(request):
@@ -80,7 +88,7 @@ def daily_paper_json(request, paper):
     if paper not in scraper.PAPERS:
         return JsonResponse({"articles": [], "error": "unknown paper"}, status=404)
     papers, updated = scraper.papers_for_display()
-    entry = papers[paper]
+    entry = papers.get(paper) or scraper.paper_entry(paper)
     return JsonResponse({"name": entry["name"], "articles": entry["articles"],
                          "loading": not entry["articles"] and not updated, "updated": _updated_label(updated)})
 

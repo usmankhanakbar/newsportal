@@ -43,7 +43,7 @@ SHOP_WORDS = {"buy", "price", "prices", "sale", "sales", "deal", "deals", "disco
               "cheap", "cheapest", "shop", "shopping", "store", "stores", "order", "rs", "rupees", "pkr", "voucher",
               "daraz", "priceoye", "naheed", "imtiaz", "metro", "grocery", "groceries", "budget phone", "under"}
 NEWS_WORDS = {"news", "headline", "headlines", "story", "stories", "article", "happened", "report", "reported",
-              "archive", "dawn", "tribune", "nation", "times", "paper", "papers", "newspaper"}
+              "archive", "dawn", "tribune", "nation", "times", "paper", "papers", "newspaper", "recorder", "brecorder"}
 GREETINGS = {"hi", "hello", "hey", "salam", "assalam", "aoa", "salaam", "hola"}
 
 MONTHS = {m: i for i, m in enumerate(
@@ -192,8 +192,8 @@ def find(message: str) -> dict:
 
 
 SYSTEM = (
-    "You are the NewsHub assistant on a website that collects headlines from Pakistan's newspapers (Dawn, The News, "
-    "Express Tribune, Daily Times, The Nation), keeps a one-year archive, and lists shopping deals. "
+    "You are the NewsHub assistant on a website that collects headlines from Pakistan's newspapers (Business Recorder, "
+    "Pakistan Today, Express Tribune, Daily Times, The Nation), keeps a one-year archive, and lists shopping deals. "
     "Answer ONLY from the numbered STORIES and DEALS given to you. Refer to them like [S1] or [D2]. "
     "If they don't answer the question, say so briefly. Never invent facts, prices, dates or quotes. "
     "If the user asks about anything other than the news on NewsHub, its archive, or shopping deals on NewsHub, "

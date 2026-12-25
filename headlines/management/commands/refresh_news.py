@@ -25,7 +25,7 @@ class Command(BaseCommand):
             self.stdout.write("Another refresh is already running; skipped.")
             return
         papers = scraper.get_snapshot().get("papers", {})
-        for key, meta in scraper.PAPERS.items():
+        for key, meta in scraper.active_papers().items():
             n = len(papers.get(key, {}).get("articles", []))
             self.stdout.write(f"  {meta['name']:<16} {n:3d} headlines")
         if opts["summaries"]:

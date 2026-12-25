@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.1 (December 2026)
+- **Business Recorder** (`/brecorder/`) and **Pakistan Today** (`/pakistantoday/`) replace Dawn and The News, whose
+  Cloudflare protection refuses requests from data-centre servers. Both are read from their public RSS feeds.
+- Dawn and The News stay in the code, switched off by default (`NEWSHUB_SKIP_PAPERS=dawn,the_news`), so their
+  archived stories keep their names and they can come back if the papers allow the server. Set it to `none` to try.
+- A paper whose site returns no headlines (for example Dawn and The News, whose Cloudflare protection refuses requests
+  from data-centre servers) is left out of the nav, the front page and the Daily News tabs instead of showing an
+  empty box. Its page still opens, with a note.
+- `NEWSHUB_SKIP_PAPERS` in `.env` (e.g. `dawn,the_news`) stops fetching those papers at all.
+- 38 tests.
+
 ## v1.2 (December 2026)
 - **Assistant**: a "May I help you?" chat button in the lower-right corner. It opens a panel in the right column below
   the top ad, answers questions about today's news, any archived day and Latest Sales, and opens the matching stories

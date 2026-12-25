@@ -1,6 +1,6 @@
 # NewsHub (newsportal) v1.1
 
-Headlines from Dawn, The News, Express Tribune, Daily Times and The Nation on one page, with a short summary of every
+Headlines from Business Recorder, Pakistan Today, Express Tribune, Daily Times and The Nation on one page, with a short summary of every
 story when you pause on a headline. Ads appear only in the right-hand sidebar.
 
 ## How it works

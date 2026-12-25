@@ -107,6 +107,10 @@ NEWS_REFRESH_SECONDS = int(env("NEWS_REFRESH_SECONDS", "600"))
 ARCHIVE_DAYS = int(env("ARCHIVE_DAYS", "365"))  # how long stories stay in the archive
 
 # The chat assistant (Ollama). Moonlight needs ~12 GB of free RAM; set OLLAMA_MODEL=llama3.2 on a smaller VPS.
+# Papers not to fetch, e.g. "dawn,the_news" when their sites block the server's IP address
+# (default dawn,the_news; set it to "none" to fetch every paper)
+NEWSHUB_SKIP_PAPERS = env_list("NEWSHUB_SKIP_PAPERS", "dawn,the_news")
+
 OLLAMA_URL = env("OLLAMA_URL", "http://127.0.0.1:11434/api/chat")
 OLLAMA_MODEL = env("OLLAMA_MODEL", "fauxpaslife/Moonlight-16B-A3B-Instruct")
 OLLAMA_TIMEOUT = int(env("OLLAMA_TIMEOUT", "90"))
