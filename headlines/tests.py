@@ -540,3 +540,20 @@ PageTests.test_dawn_and_the_news_are_off_by_default = _test_dawn_and_the_news_ar
 # The tests use stand-ins for every paper, including the ones production switches off.
 for _cls in (ScraperTests, SummaryTests, PageTests, SalesTests, ArchiveTests, AssistantTests):
     override_settings(NEWSHUB_SKIP_PAPERS=[])(_cls)
+
+
+class PakistanTodayTests(TestCase):
+    def test_front_page_stories_only(self):
+        html = """<html><body>
+          <h2><a href="https://www.pakistantoday.com.pk/2026/12/25/suicide-bombing-tears-through-bara-funeral">
+              22 killed as suicide bombing tears through Bara funeral gathering</a></h2>
+          <h3><a href="/2026/12/24/opposition-leaders-seek-urgent-meeting">Opposition leaders seek urgent meeting with Imran Khan</a></h3>
+          <h3><a href="https://www.pakistantoday.com.pk/category/national">National news section page</a></h3>
+          <h4><a href="https://profit.pakistantoday.com.pk/2026/12/25/x">Profit story on another subdomain here</a></h4>
+        </body></html>"""
+        with mock.patch.object(scraper, "fetch_html", return_value=html), \
+             mock.patch.object(scraper, "enrich_articles", side_effect=lambda a: a):
+            links = [a["link"] for a in scraper.get_pakistan_today()]
+        self.assertEqual(links, [
+            "https://www.pakistantoday.com.pk/2026/12/25/suicide-bombing-tears-through-bara-funeral",
+            "https://www.pakistantoday.com.pk/2026/12/24/opposition-leaders-seek-urgent-meeting"])

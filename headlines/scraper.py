@@ -259,13 +259,16 @@ def get_business_recorder():
     return enrich_articles(articles)
 
 
+PT_STORY = re.compile(r"^https://(www\.)?pakistantoday\.com\.pk/20\d\d/\d\d/\d\d/[^/?#]+")
+
+
 def get_pakistan_today():
-    articles = fetch_rss(["https://www.pakistantoday.com.pk/feed/",
-                          "https://www.pakistantoday.com.pk/category/national/feed/"])
-    if not articles:
-        articles = parse_article_links(fetch_html("https://www.pakistantoday.com.pk/"),
-                                       ["h3.entry-title a", "h2.entry-title a", "article h3 a[href]"],
-                                       "https://www.pakistantoday.com.pk/")
+    # The redesigned site has no RSS feed; its stories live at /YYYY/MM/DD/slug and are headed h2-h4 on the front page.
+    found = parse_article_links(fetch_html("https://www.pakistantoday.com.pk/"),
+                                ["h2 a[href]", "h3 a[href]", "h4 a[href]", "a[href*='pakistantoday.com.pk/20']",
+                                 "a[href^='/20']"],
+                                "https://www.pakistantoday.com.pk/", limit=ARTICLES_PER_PAPER * 3)
+    articles = [a for a in found if PT_STORY.match(a["link"])][:ARTICLES_PER_PAPER]
     return enrich_articles(articles)
 
 
